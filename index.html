@@ -308,8 +308,13 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
       <p class="sub">Choose a subject, then a lesson. Climb three levels and fight for a place on the class podium.</p>
     </div>
     <div class="card" id="net-warn" hidden style="margin-top:12px;border-color:#e0a030"><b>The podium needs the internet.</b> It looks like this game was opened inside WhatsApp. Open the game link in Chrome to see the podium and save your score.</div>
+    <div class="card board" id="hm-wboard" style="margin-top:12px">
+      <div class="bh"><div class="eyebrow">Weekly challenge · this week</div><div class="live"><span id="hm-wleft"></span></div></div>
+      <div class="pod" id="hm-wpod"></div>
+      <p style="margin:8px 0 0;color:var(--muted)">A fresh start every Saturday. Play more this week and climb to the top!</p>
+    </div>
     <div class="card board" id="hm-board" style="margin-top:12px">
-      <div class="bh"><div class="eyebrow">Class podium · all subjects</div></div>
+      <div class="bh"><div class="eyebrow">Class podium · all time</div></div>
       <div class="pod" id="hm-pod"></div>
     </div>
     <div id="notices" style="margin-top:12px"></div>
@@ -1660,6 +1665,7 @@ function renderAll(){
 var CODE_KEY='atomquest-codes-v1',CODES=[];
 var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vR3kIXB30llM0Tg5SUBu9DFaYBHEIIi9qwC-bFygnD0yAvak1_SBGAZiKg9FSTtaO5zxPUp5yEvyhsl/pub?gid=907530517&single=true&output=csv';
 var SHEET_STATE='idle',SHEET_ERR='',SHEET_CODES=[],MY_CODES=[];
+setInterval(function(){try{renderScopePods()}catch(e){}},60000);
 setInterval(function(){var w=$('net-warn');if(w)w.hidden=SHEET_STATE!=='fail'},2000);
 function allCodes(){
   var seen={},out=[];
@@ -1769,15 +1775,18 @@ function lessonOfCode(c){
 function bitsOf(m){var o=[];for(var i=0;i<15;i++){if((m>>i)&1)o.push(i)}return o}
 function subjectOf(g){for(var i=0;i<LESSONS.length;i++){if(LESSONS[i].key===g)return LESSONS[i].subject}return 'science'}
 function covers(scope,g){
-  if(scope==='*'||scope==='*all')return true;
+  if(scope==='*'||scope==='*all'||scope==='*week')return true;
   if(scope.indexOf('s:')===0)return subjectOf(g)===scope.slice(2);
   return scope===g;
 }
 function scopeName(s){
   if(s==='*'||s==='*all')return 'all subjects';
+  if(s==='*week')return 'this week';
   if(s.indexOf('s:')===0)return subjByKey(s.slice(2)).en;
   return lessonByKey(s).name;
 }
+function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getTime()}
+function weekLeft(){var ms=weekStart()+7*864e5-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?d+'d '+h+'h':h+'h '+m+'m'}
 function computeRows(scope){
   var by={},resets=[];
   allCodes().forEach(function(c){if(c.indexOf('AQR.')===0){var r=parseReset(c);if(r)resets.push(r)}});
@@ -1791,12 +1800,12 @@ function computeRows(scope){
     if(c.indexOf('AQR.')===0)return;
     if(c.indexOf('AQ0.')===0){
       var j=parseJoin(c),jg=j&&(j.g||'atom');
-      if(!j||!covers(scope,jg)||j.t<=resetAtFor(jg))return;
+      if(!j||!covers(scope,jg)||j.t<=resetAtFor(jg)||(scope==='*week'&&j.t<weekStart()))return;
       var g0=grp(j.n);g0.plays=(g0.plays||0)+1;g0.lastAt=Math.max(g0.lastAt||0,j.t);sj(g0,jg).p++;
       return;
     }
     var p=parseCode(c),pg=p&&(p.g||'atom');
-    if(!p||!covers(scope,pg)||p.t<=resetAtFor(pg))return;
+    if(!p||!covers(scope,pg)||p.t<=resetAtFor(pg)||(scope==='*week'&&p.t<weekStart()))return;
     var g=grp(p.n);
     g.finished++;g.totalAnswered+=15;g.name=p.n;g.runs.push(p);sj(g,pg).f++;
     var wr={};(p.w||bitsOf(p.m)).forEach(function(id){wr[id]=1});
@@ -1820,7 +1829,7 @@ function scopeRows(scope){
   return computeRows(scope).filter(function(r){return (r.finished||0)>0&&r.bestCorrect!=null}).sort(cmpRows);
 }
 function renderScopePods(){
-  if(!$('s-home').hidden)renderPodium($('hm-pod'),false,scopeRows('*all'));
+  if(!$('s-home').hidden){renderPodium($('hm-pod'),false,scopeRows('*all'));renderPodium($('hm-wpod'),false,scopeRows('*week'));$('hm-wleft').textContent='Resets in '+weekLeft()}
   if(!$('s-subject').hidden)renderPodium($('sj-pod'),false,scopeRows('s:'+SUBJ_CUR));
 }
 function rebuildBoard(){board=(BL==='atom'?liveBoard:[]).concat(codeRows).concat(DEMO?demoRows():[])}
