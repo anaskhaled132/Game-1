@@ -191,7 +191,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
 .copyout{width:100%;min-height:84px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font:14px/1.4 var(--font-body)}
 .row2{display:flex;flex-direction:column;gap:10px}
 
-/* Podium, lifelines, badges, teacher view */
+/* Podium, lifelines, badges, admin view */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .btn.sm{width:auto;min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
 .btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
@@ -294,6 +294,18 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
 .tdots i.on{background:var(--ink)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap}
 .btnrow .btn{width:auto;flex:1 1 140px}
+
+.rate-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,16,32,.55);padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.rate-ov[hidden]{display:none}
+.rate-box{width:100%;max-width:440px;background:var(--surface);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.rate-box h3{margin:0 0 4px;font-size:1.15rem}
+.rate-stars{display:flex;gap:6px;margin:12px 0}
+.rate-stars button{flex:1;min-height:48px;border:1px solid var(--line,#c8cfdd);background:transparent;border-radius:12px;font-size:1.6rem;line-height:1;color:var(--muted);cursor:pointer}
+.rate-stars button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.rate-box textarea{width:100%;min-height:76px;resize:vertical;box-sizing:border-box}
+.rate-thanks{text-align:center;font-size:1.1rem;padding:14px 4px}
+.streak-chip{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;border:1px solid var(--gold);font-weight:600}
+.fbrow{padding:8px 0;border-top:1px solid var(--line,#c8cfdd)}
 </style>
 
 </head>
@@ -308,6 +320,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
       <p class="sub">Choose a subject, then a lesson. Climb three levels and fight for a place on the class podium.</p>
     </div>
     <div class="card" id="net-warn" hidden style="margin-top:12px;border-color:#e0a030"><b>The podium needs the internet.</b> It looks like this game was opened inside WhatsApp. Open the game link in Chrome to see the podium and save your score.</div>
+    <div id="hm-streak" class="streak-chip" hidden></div>
     <div class="card board" id="hm-wboard" style="margin-top:12px">
       <div class="bh"><div class="eyebrow">Weekly challenge · this week</div><div class="live"><span id="hm-wleft"></span></div></div>
       <div class="pod" id="hm-wpod"></div>
@@ -348,7 +361,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
     <div class="topbar">
       <button class="btn ghost sm" id="btn-back-home" type="button">&larr; Lessons</button>
       <button class="btn ghost sm" id="btn-sound" type="button">Sound: on</button>
-      <button class="btn ghost sm" id="btn-admin" type="button" hidden>Teacher view</button>
+      <button class="btn ghost sm" id="btn-admin" type="button" hidden>Admin view</button>
     </div>
     <div class="card hero">
       <div>
@@ -454,7 +467,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
     </div>
     <div class="card" id="f-code-card" hidden>
       <div class="eyebrow" style="margin-bottom:6px">Your result code</div>
-      <p style="margin-bottom:10px">Your result was sent to your teacher automatically. If it does not show up on the class podium, send this code to your teacher.</p>
+      <p style="margin-bottom:10px">Your result was sent automatically. If it does not show up on the class podium, send this code to the admin.</p>
       <textarea class="copyout" id="f-code" readonly aria-label="Your result code"></textarea>
       <button class="btn" id="btn-code" type="button" style="margin-top:10px">Copy result code</button>
     </div>
@@ -481,7 +494,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
       <button class="btn ghost sm" id="btn-csv" type="button" hidden>Download CSV</button>
     </div>
     <div class="card">
-      <div class="eyebrow">Teacher view</div>
+      <div class="eyebrow">Admin view</div>
       <h2 class="adh">Class activity</h2>
       <p class="best" id="adm-sub"></p>
       <p class="best" id="adm-remote"></p>
@@ -491,6 +504,11 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
     <div class="card board">
       <div class="eyebrow">Class podium</div>
       <div class="pod" id="adm-pod"></div>
+    </div>
+    <div class="card" id="adm-fbcard">
+      <div class="eyebrow">Student feedback</div>
+      <p class="best" id="adm-fbsum"></p>
+      <div id="adm-fb"></div>
     </div>
     <div class="card" id="adm-paste">
       <div class="eyebrow" style="margin-bottom:6px">Add student results</div>
@@ -523,7 +541,7 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
 
   <footer class="foot">
     <p class="credit" id="credit">Made by Anas Khaled</p>
-    <div class="pinrow" id="pin-row" hidden><input class="field" id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Teacher code" aria-label="Teacher code"><button class="btn sm" id="pin-go" type="button">Open</button></div>
+    <div class="pinrow" id="pin-row" hidden><input class="field" id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Admin code" aria-label="Admin code"><button class="btn sm" id="pin-go" type="button">Open</button></div>
     <div class="err" id="pin-err" hidden role="alert"></div>
   </footer>
 
@@ -542,6 +560,20 @@ details.how ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:colu
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <canvas id="confetti" hidden aria-hidden="true"></canvas>
 
+<div class="rate-ov" id="rate-ov" hidden role="dialog" aria-modal="true" aria-labelledby="rate-t">
+  <div class="rate-box" id="rate-box">
+    <div id="rate-form">
+      <h3 id="rate-t">How was this lesson?</h3>
+      <p class="best">Tap the stars and tell us what you think.</p>
+      <div class="rate-stars" id="rate-stars" role="radiogroup" aria-label="Rating"></div>
+      <label class="fieldlab" for="rate-text">Your opinion (optional)</label>
+      <textarea class="field" id="rate-text" maxlength="200" placeholder="What did you like? What can be better?"></textarea>
+      <div class="note" id="rate-hint" hidden style="margin-top:8px">Please tap a star first.</div>
+      <div class="row2" style="margin-top:12px"><button class="btn" id="rate-done" type="button">Done</button><button class="btn ghost" id="rate-skip" type="button">Not now</button></div>
+    </div>
+    <div class="rate-thanks" id="rate-thanks" hidden>Thank you! Your opinion helps make Class Quest better.</div>
+  </div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -609,14 +641,14 @@ function mk(lv,q,c,w,e){return {lv:lv,q:q,opts:[c].concat(w),a:0,e:e}}
 
 var Q_PERIODIC=[
  mk(1,'Which scientist arranged the elements in the first periodic table (1869) in ascending order of their atomic masses?','Mendeleev',['Moseley','Rutherford','Lewis'],'Dmitri Mendeleev, a Russian chemist, published the first periodic table in 1869. He noticed that the properties of the elements repeated periodically at the start of each new row.'),
- mk(1,'Moseley arranged the elements in ascending order of their ____.','atomic numbers',['atomic masses','number of neutrons','densities'],'Moseley discovered that the periodicity of the elements’ properties is related to their atomic numbers, not their atomic masses as Mendeleev believed. He also added the noble gases group.'),
+ mk(1,'Moseley arranged the elements in ascending order of their ____.','atomic numbers',['atomic masses','number of neutrons','densities'],'Moseley discovered that the periodicity of the elements’ properties is related to their atomic numbers, not their atomic masses as Mendeleev believed.'),
  mk(1,'How many periods and how many groups does the modern periodic table have?','7 periods and 18 groups',['18 periods and 7 groups','8 periods and 18 groups','7 periods and 8 groups'],'The modern periodic table has 7 periods (horizontal rows) and 18 vertical groups. It holds 118 elements.'),
  mk(1,'The elements of group 1A are known as ____.','alkali metals',['alkaline Earth metals','halogens','noble gases'],'Group 1A: alkali metals. Group 2A: alkaline Earth metals. Group 7A: halogens. Group 0 (18): noble (inert) gases.'),
  mk(1,'Which block of the periodic table contains the transition elements?','d-block',['s-block','p-block','f-block'],'The d-block lies in the middle of the table. It has 10 groups that begin to appear from period 4, and all its elements are metals called transition metals.'),
  mk(2,'Metalloids are located in the ____ block.','p',['s','d','f'],'Metalloids (B, Si, Ge, As, Sb, Te) are in the p-block. They cannot be identified from the number of electrons in their outermost energy level.'),
  mk(2,'How many electrons are in the outermost energy level of the atoms of alkali metals?','1',['2','3','7'],'Alkali metals (group 1A) have 1 electron in their outermost level. Alkaline Earth metals have 2 and halogens have 7.'),
  mk(2,'All of the following are solid metals at room temperature, except ____.','mercury',['aluminium','magnesium','silver'],'Mercury (Hg) is the only liquid metal. It belongs to the d-block.'),
- mk(2,'All the elements of the s-block are metals, except ____, which is a nonmetal gas.','hydrogen',['helium','lithium','calcium'],'Hydrogen is in group 1A of the s-block, but it is a nonmetal gas. Helium belongs to the zero group in the p-block.'),
+ mk(2,'All the elements of the s-block are metals, except ____, which is a nonmetal gas.','hydrogen',['helium','lithium','calcium'],'Hydrogen is in group 1A of the s-block, but it is a nonmetal gas. Helium is a noble gas placed in the zero group (group 18). Its only energy level (K) holds 2 electrons, but it is grouped with the noble gases, not with the metals of the s-block.'),
  mk(2,'What is the valency of an element in group 7A (the halogens)?','Monovalent',['Divalent','Trivalent','Tetravalent'],'For groups 5A to 0, valency = 8 minus the number of electrons in the outermost level. For group 7A: 8 − 7 = 1, so a halogen is monovalent (one unpaired electron in its Lewis structure).'),
  mk(3,'Calcium has atomic number 20 (electron configuration 2, 8, 8, 2). In which period and group is it located?','Period 4, group 2A',['Period 2, group 4A','Period 4, group 8A','Period 3, group 2A'],'Four energy levels are occupied, so it is in period 4. Two electrons in the outermost level means group 2A (alkaline Earth metals).'),
  mk(3,'Element X is located in period 3 and group 7A. What is its atomic number?','17',['7','9','18'],'Period 3 means 3 energy levels and group 7A means 7 electrons in the outer level. The configuration is 2, 8, 7, so the atomic number is 2 + 8 + 7 = 17 (chlorine).'),
@@ -638,7 +670,7 @@ var Q_MATTER=[
  mk(2,'Which of these is an organic compound?','Methane (CH₄)',['Nitric acid (HNO₃)','Carbon dioxide (CO₂)','Water (H₂O)'],'Organic compounds have carbon bonded mainly to hydrogen. Methane is the simplest one. Nitric acid and carbon dioxide are inorganic.'),
  mk(3,'Which molecule of a compound consists of 4 atoms of three different elements?','NaNO₂',['NH₃','C₂H₂','H₂SO₄'],'NaNO₂ has Na, N and O (three elements) and 1 + 1 + 2 = 4 atoms. NH₃ and C₂H₂ have 4 atoms but only two elements. H₂SO₄ has 7 atoms.'),
  mk(3,'Vitamin D helps prevent osteoporosis because it regulates the levels of ____ in the blood.','calcium and phosphorus',['iron and sodium','oxygen and nitrogen','carbon and hydrogen'],'Vitamin D regulates calcium and phosphorus levels in the blood, which helps prevent osteoporosis.'),
- mk(3,'Which property of aerogel makes it good for jackets worn by researchers in Antarctica?','It is an excellent thermal insulator',['It is heavy and dense','It melts easily','It conducts heat very well'],'Aerogel is a transparent, very light solid (99.8% air) with excellent insulating properties, and it withstands very high temperatures. It replaces polar bear fur, which helps protect polar bears.'),
+ mk(3,'Which property of aerogel makes it good for jackets worn by researchers in Antarctica?','It is an excellent thermal insulator',['It is heavy and dense','It melts easily','It conducts heat very well'],'Aerogel is a transparent, very light solid (99.8% air) with excellent insulating properties, and it withstands very high temperatures. It can replace animal fur in warm clothing.'),
  mk(3,'Why is silicon, a metalloid, used to make the electronic chips of computers?','It conducts electricity less well than metals but better than nonmetals',['It is a perfect insulator','It conducts electricity better than every metal','It does not react with rubber'],'Silicon’s electrical conductivity sits between metals and nonmetals, which suits electronic chips.'),
  mk(3,'Nitrogen gas is used to fill car tyres instead of air because ____.','it is hardly affected by temperature changes and does not react with rubber',['it is lighter than air, so the tyres float','it is flammable and burns smoothly','it conducts electricity'],'Nitrogen is relatively unaffected by temperature changes and does not react with rubber. Helium, not nitrogen, fills balloons because it is non-flammable and less dense than air.')
 ];
@@ -701,7 +733,7 @@ var Q_AR1=[
  mk(1,"من العالم المصري صاحب كلمة «مصر مهد العلم» التي ألقاها عند تسلمه جائزة نوبل؟","أحمد زويل",["مجدي يعقوب", "مصطفى مشرفة", "فاروق الباز"],"النص كتبه الدكتور أحمد زويل في يوم حصوله على جائزة نوبل."),
  mk(1,"في أي مجال علمي حصل أحمد زويل على جائزة نوبل؟","الكيمياء",["الطب", "الفيزياء", "الأدب"],"وظيفته عالم كيمياء وحصل على نوبل في الكيمياء."),
  mk(1,"على هيئة من صمم الفنان الطبيعة على الميدالية التي تسلمها زويل؟","إيزيس",["نفرتيتي", "حتشبسوت", "كليوباترا"],"ذكر زويل أن الميدالية تبين الطبيعة على هيئة إيزيس."),
- mk(1,"ماذا ترمز إيزيس عند قدماء المصريين كما ورد في النص؟","الأمومة",["الحرب", "التجارة", "الزراعة"],"النص يوضح أن إيزيس رمز الأمومة عند قدماء المصريين."),
+ mk(1,"إلى ماذا ترمز إيزيس عند قدماء المصريين كما ورد في النص؟","الأمومة",["الحرب", "التجارة", "الزراعة"],"النص يوضح أن إيزيس رمز الأمومة عند قدماء المصريين."),
  mk(1,"في أي بلد أقيم المساء الذي تسلم فيه زويل جائزته بحضور الملك؟","السويد",["النرويج", "سويسرا", "الدنمارك"],"تسلم الجائزة مساء من جلالة ملك السويد."),
  mk(2,"في أي محافظة مصرية وُلد الدكتور أحمد زويل؟","البحيرة",["الإسكندرية", "الدقهلية", "أسوان"],"وُلد عام ١٩٤٦م بمحافظة البحيرة."),
  mk(2,"من أي جامعة مصرية نال زويل درجة الماجستير؟","جامعة الإسكندرية",["جامعة القاهرة", "جامعة عين شمس", "جامعة أسيوط"],"ذكرت السيرة أن الماجستير كانت من كلية العلوم بجامعة الإسكندرية."),
@@ -1086,7 +1118,7 @@ var Q_MA3=[
  mk(3,"Two partners invest 20,000 and 30,000 LE and lose 4,000 LE. What is the first partner's share of the loss?","1,600 LE",["2,400 LE", "2,000 LE", "800 LE"],"Ratio 2 : 3, one part = 4,000 ÷ 5 = 800, so first = 2 × 800 = 1,600 LE."),
  mk(3,"A man leaves 360,000 LE. His wife gets 1/8; the rest is shared by a son and a daughter in the ratio 2 : 1. What does the daughter get?","105,000 LE",["120,000 LE", "210,000 LE", "157,500 LE"],"Wife = 45,000; remaining 315,000 ÷ 3 = 105,000 per part, so the daughter gets 1 part."),
  mk(3,"An alloy of 480 g contains three metals in the ratio 1/2 : 1/3 : 1/6. What is the mass of the middle metal (1/3)?","160 g",["240 g", "80 g", "96 g"],"Ratio = 3 : 2 : 1, one part = 480 ÷ 6 = 80 g, so the middle metal = 2 × 80 = 160 g."),
- mk(3,"Two brothers share money in the ratio 2/5 and the difference between their shares is 600 LE. What is the larger share?","1,000 LE",["400 LE", "1,500 LE", "1,200 LE"],"Ratio 2 : 5, difference = 3 parts = 600, one part = 200, so larger = 5 × 200 = 1,000 LE.")
+ mk(3,"Two brothers share money in the ratio 2 : 5 and the difference between their shares is 600 LE. What is the larger share?","1,000 LE",["400 LE", "1,500 LE", "1,200 LE"],"Ratio 2 : 5, difference = 3 parts = 600, one part = 200, so larger = 5 × 200 = 1,000 LE.")
 ];
 var Q_MA4=[
  mk(1,"The discount value of an item equals:","original price − price after discount",["original price + price after discount", "price after discount ÷ original price", "original price × price after discount"],"Discount value = original price minus the price after the discount."),
@@ -1132,8 +1164,8 @@ var Q_SO3=[
  mk(2,"في أي دولة حفرت مصر عشرات الآبار ضمن جهودها المائية؟","كينيا",["تنزانيا", "أوغندا", "السودان"],"ساهمت مصر بحفر عشرات الآبار في كينيا."),
  mk(2,"أي اتفاقية نصت على عدم قيام دول الحوض بمشروعات على النيل دون اتفاق مسبق مع مصر؟","اتفاقية 1929م",["اتفاقية 2015م", "اتفاقية 1983م", "اتفاقية 2011م"],"اتفاقية 1929م نصت على ذلك، أما اتفاقية 2015م فبين مصر وإثيوبيا والسودان."),
  mk(2,"أي حضارة اشتهرت بصناعة الفخار والزجاج وتصدير الذهب والعاج؟","حضارة أكسوم",["حضارة قرطاج", "حضارة كوش", "الحضارة المصرية القديمة"],"اشتهرت أكسوم بتصدير الذهب والعاج وبصناعة الفخار والزجاج."),
- mk(2,"أي مما يلي من جهود مصر في السودان؟","دفع تكاليف إنشاء خزان جبل الأولياء",["إنشاء سد أوين", "حفر عشرات الآبار", "إنشاء مركز للبحوث المائية"],"ساهمت مصر في تكاليف خزان جبل الأولياء لتوليد الكهرباء."),
- mk(3,"بم تفسر أن نهر النيل نهر دولي؟","لامتداد مجراه وروافده داخل أراضي إحدى عشرة دولة",["لأنه يصب في المحيط الأطلنطي", "لأن منابعه كلها في مصر", "لأنه يجري في الصحراء فقط"],"النهر الدولي يمتد مجراه ورافده داخل أكثر من دولة."),
+ mk(2,"أي مما يلي من جهود مصر في السودان؟","دفع تكاليف إنشاء خزان جبل الأولياء",["إنشاء سد أوين", "حفر عشرات الآبار", "إنشاء مركز للبحوث المائية"],"ساهمت مصر في تكاليف خزان جبل الأولياء لتخزين مياه النيل الأبيض."),
+ mk(3,"بم تفسر أن نهر النيل نهر دولي؟","لامتداد مجراه وروافده داخل أراضي إحدى عشرة دولة",["لأنه يصب في المحيط الأطلنطي", "لأن منابعه كلها في مصر", "لأنه يجري في الصحراء فقط"],"النهر الدولي يمتد مجراه وروافده داخل أكثر من دولة."),
  mk(3,"بم تفسر أن المنبع الاستوائي هو المنبع الدائم للنيل؟","لأن الأمطار تسقط عليه طوال العام",["لأنه يقع في أرض صحراوية", "لأن الأمطار تسقط عليه صيفًا فقط", "لأنه أقرب منابع النيل إلى مصر"],"هضبة البحيرات عند خط الاستواء فتسقط عليها الأمطار طوال العام."),
  mk(3,"لماذا لا يصل إلى مصر من مياه المنابع الاستوائية إلا كميات قليلة؟","بسبب المستنقعات وزيادة البخر",["بسبب ضيق مجرى النهر", "بسبب قلة الأمطار", "بسبب كثرة السدود في مصر"],"المستنقعات وزيادة البخر تفقدان معظم مياه المنابع الاستوائية."),
  mk(3,"لماذا أنشأ الفينيقيون مدينة قرطاج على البحر المتوسط؟","لتأمين رحلاتهم التجارية من فينيقيا إلى إسبانيا",["للاستفادة من مياه النيل", "لزراعة الأراضي الخصبة", "لاستخراج الذهب والعاج"],"أسس الفينيقيون قرطاج لتأمين رحلاتهم التجارية إلى إسبانيا."),
@@ -1142,7 +1174,7 @@ var Q_SO3=[
 var Q_SO4=[
  mk(1,"من الملك الذي وحّد مملكتي الشمال والجنوب في العصر العتيق؟","نعرمر (مينا)",["زوسر", "خوفو", "سنفرو"],"وحّد نعرمر (مينا) مملكتي الشمال والجنوب وأسس الأسرة الأولى."),
  mk(1,"ما عاصمة مصر الموحدة التي أسسها الملك مينا؟","منف (من - نفر)",["طيبة", "إثيت تاوى", "أواريس"],"أسس مينا عاصمة مصر الموحدة وهي مدينة «من - نفر»."),
- mk(1,"من صاحب الهرم المدرج بسقارة؟","الملك زوسر",["الملك خوفو", "الملك خفرع", "الملك سنفرو"],"الملك زوسر شيّد الهرم المدرج بسقارة وزيره إيمحوتب."),
+ mk(1,"من صاحب الهرم المدرج بسقارة؟","الملك زوسر",["الملك خوفو", "الملك خفرع", "الملك سنفرو"],"زوسر هو صاحب الهرم المدرج بسقارة، وقد شيّده وزيره إيمحوتب."),
  mk(1,"من الملك الذي شيّد الهرم الأكبر على هضبة الجيزة؟","الملك خوفو",["الملك خفرع", "الملك زوسر", "الملك أوناس"],"شيّد خوفو الهرم الأكبر على هضبة الجيزة."),
  mk(1,"ماذا نسمي النصوص الدينية المنقوشة بالهيروغليفية على جدران حجرات الأهرام؟","نصوص الأهرام",["المسلات", "المصاطب", "الجنادل"],"نصوص الأهرام هي نصوص دينية نُقشت على الجدران الداخلية للأهرام."),
  mk(2,"تمثال الكاتب المصري الجالس يعد من تماثيل:","في وضعية جديدة",["الملوك", "النبلاء", "المعبودات"],"تمثال الكاتب الجالس من التماثيل في وضعية جديدة."),
@@ -1453,7 +1485,7 @@ function initDb(){
   },10000);
   Promise.all([window.claude.use('db'),window.claude.use('user'),window.claude.use('downloads')]).then(function(r){
     DB=r[0];DL=r[2];var U=r[1];
-    if(!DB||!U){clearTimeout(t);boardOff('The class podium opens once your teacher shares the game with you. You can still play.');return}
+    if(!DB||!U){clearTimeout(t);boardOff('The class podium is not available right now. You can still play.');return}
     return Promise.all([U.id(),U.canEdit(),U.isOwner(),U.can('data.write')]).then(function(x){
       UID=x[0];IS_ADMIN=!!x[1];IS_OWNER=!!x[2];
       CAN_WRITE=!!UID&&x[3]!==false;
@@ -1565,7 +1597,83 @@ function computeBadges(total){
 }
 function ordinal(n){return n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th'}
 
+
+/* ---------- Ratings, streak, progress ---------- */
+var RATED_KEY='classquest-rated-v1',DONE_KEY='classquest-done-v1',STREAK_KEY='classquest-streak-v1',RATE_SKIPPED={};
+function lsJson(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function lsSetJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function dayStr(d){var x=d||new Date();return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+function bumpStreak(){
+  var st=lsJson(STREAK_KEY,{last:'',n:0}),t=dayStr();
+  if(st.last===t)return;
+  var y=new Date();y.setDate(y.getDate()-1);
+  st.n=(st.last===dayStr(y))?(st.n||0)+1:1;st.last=t;lsSetJson(STREAK_KEY,st);
+}
+function renderStreak(){
+  var el=$('hm-streak');if(!el)return;
+  var st=lsJson(STREAK_KEY,{last:'',n:0}),y=new Date();y.setDate(y.getDate()-1);
+  var alive=st.last===dayStr()||st.last===dayStr(y);
+  if(!alive||!st.n){el.hidden=true;return}
+  el.textContent='Day streak: '+st.n+(st.n===1?' day':' days')+(st.last===dayStr()?'':'. Play today to keep it!');el.hidden=false;
+}
+function markDone(key,total){var d=lsJson(DONE_KEY,{});if(!(d[key]>=total)){d[key]=total;lsSetJson(DONE_KEY,d)}}
+function bestOf(key){var d=lsJson(DONE_KEY,{});return d[key]==null?null:d[key]}
+function makeFeedback(stars,text){
+  var p={f:1,n:S.name,r:stars,m:String(text||'').slice(0,200),g:CUR,t:Date.now()};
+  var b=b64(JSON.stringify(p));return 'AQF.'+b+'.'+chk(b);
+}
+function parseFeedback(code){
+  try{
+    var parts=code.split('.');
+    if(parts.length!==3||parts[0]!=='AQF'||chk(parts[1])!==parts[2])return null;
+    var p=JSON.parse(unb64(parts[1]));
+    return (typeof p.n==='string'&&p.r>=1&&p.r<=5&&typeof p.t==='number')?p:null;
+  }catch(e){return null}
+}
+var RATE_STARS=0,RATE_TIMER=null;
+function buildStars(){
+  var h='';for(var i=1;i<=5;i++)h+='<button type="button" data-star="'+i+'" role="radio" aria-checked="false" aria-label="'+i+(i===1?' star':' stars')+'">&#9733;</button>';
+  $('rate-stars').innerHTML=h;
+}
+function paintStars(){
+  Array.prototype.forEach.call($('rate-stars').children,function(b){var on=+b.getAttribute('data-star')<=RATE_STARS;b.classList.toggle('on',on);b.setAttribute('aria-checked',(+b.getAttribute('data-star')===RATE_STARS)?'true':'false')});
+}
+function closeRate(){clearTimeout(RATE_TIMER);$('rate-ov').hidden=true}
+function askRating(){
+  if(!S||!CUR||S.practice)return;
+  var rated=lsJson(RATED_KEY,{});
+  if(rated[CUR]||RATE_SKIPPED[CUR])return;
+  RATE_STARS=0;buildStars();paintStars();$('rate-text').value='';$('rate-hint').hidden=true;
+  $('rate-form').hidden=false;$('rate-thanks').hidden=true;$('rate-ov').hidden=false;
+  var L=lessonByKey(CUR);$('rate-t').textContent='How was "'+(L?L.name:'this lesson')+'"?';
+}
+function initRating(){
+  $('rate-stars').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-star]'):null;if(!b)return;RATE_STARS=+b.getAttribute('data-star');$('rate-hint').hidden=true;paintStars()});
+  $('rate-skip').addEventListener('click',function(){RATE_SKIPPED[CUR]=1;closeRate()});
+  $('rate-done').addEventListener('click',function(){
+    if(!RATE_STARS){$('rate-hint').hidden=false;return}
+    try{sendToForm(makeFeedback(RATE_STARS,$('rate-text').value))}catch(e){}
+    var rated=lsJson(RATED_KEY,{});rated[CUR]=RATE_STARS;lsSetJson(RATED_KEY,rated);
+    $('rate-form').hidden=true;$('rate-thanks').hidden=false;
+    RATE_TIMER=setTimeout(closeRate,2200);
+  });
+  $('rate-ov').addEventListener('click',function(e){if(e.target===$('rate-ov')&&!$('rate-thanks').hidden)closeRate()});
+}
+function renderFeedback(){
+  var fb=[],seen={};
+  allCodes().forEach(function(c){if(c.indexOf('AQF.')===0&&!seen[c]){seen[c]=1;var p=parseFeedback(c);if(p)fb.push(p)}});
+  fb.sort(function(a,b){return b.t-a.t});
+  var sum=$('adm-fbsum'),box=$('adm-fb');
+  if(!fb.length){sum.textContent='No feedback yet. Students rate each lesson after they finish it.';box.innerHTML='';return}
+  var avg=fb.reduce(function(a,p){return a+p.r},0)/fb.length;
+  sum.textContent=fb.length+' ratings · average '+avg.toFixed(1)+' / 5';
+  box.innerHTML=fb.slice(0,40).map(function(p){
+    var L=LESSONS.filter(function(x){return x.key===p.g})[0];
+    return '<div class="fbrow"><b>'+'&#9733;'.repeat(p.r)+'&#9734;'.repeat(5-p.r)+'</b> '+esc(p.n)+' · <span dir="auto">'+esc(L?L.name:p.g)+'</span>'+(p.m?'<div dir="auto">'+esc(p.m)+'</div>':'')+'</div>';
+  }).join('');
+}
 function finishRun(total){
+  try{bumpStreak();markDone(CUR,total);setTimeout(askRating,1600)}catch(e){}
   var ids=computeBadges(total);
   S.badges=ids;
   $('f-badges-card').hidden=!ids.length;
@@ -1635,7 +1743,7 @@ function mineText(){
 function renderNote(){
   var n=$('b-note'),msg='';
   if(BOARD_STATE==='off'&&SHEET_STATE!=='ok')msg=SHEET_STATE==='fail'?'The class podium could not be loaded ('+SHEET_ERR+'). Check your internet and try again.':OFF_MSG;
-  else if(BOARD_STATE==='live'&&!CAN_WRITE)msg='You can see the podium, but this account cannot save scores. Ask your teacher to share the game with you as a Contributor.';
+  else if(BOARD_STATE==='live'&&!CAN_WRITE)msg='You can see the podium, but this account cannot save scores. Ask the admin for help.';
   else if(writeFailed)msg='Your last score could not be saved. Check your connection and try again.';
   n.textContent=msg;n.hidden=!msg;
 }
@@ -1695,7 +1803,7 @@ function fetchSheet(){
   if(document.hidden&&SHEET_STATE==='ok')return;
   var e1='';
   sheetJsonp().catch(function(e){e1=e.message;return sheetCsv()}).then(function(t){
-    SHEET_CODES=String(t).match(/AQ[01R]\.[A-Za-z0-9_-]+\.[A-Za-z0-9]+/g)||[];
+    SHEET_CODES=String(t).match(/AQ[01RF]\.[A-Za-z0-9_-]+\.[A-Za-z0-9]+/g)||[];
     SHEET_STATE='ok';buildCodeRows();renderAll();
   }).catch(function(e){
     SHEET_ERR=(e1?e1+'; ':'')+String(e&&e.message||e);
@@ -1797,7 +1905,7 @@ function computeRows(scope){
   }
   function sj(g,gg){var k=subjectOf(gg);return g.subjs[k]||(g.subjs[k]={p:0,f:0})}
   allCodes().forEach(function(c){
-    if(c.indexOf('AQR.')===0)return;
+    if(c.indexOf('AQR.')===0||c.indexOf('AQF.')===0)return;
     if(c.indexOf('AQ0.')===0){
       var j=parseJoin(c),jg=j&&(j.g||'atom');
       if(!j||!covers(scope,jg)||j.t<=resetAtFor(jg)||(scope==='*week'&&j.t<weekStart()))return;
@@ -1834,10 +1942,10 @@ function renderScopePods(){
 }
 function rebuildBoard(){board=(BL==='atom'?liveBoard:[]).concat(codeRows).concat(DEMO?demoRows():[])}
 function addCodesFromText(text){
-  var found=String(text).match(/AQ[01R]\.[A-Za-z0-9_-]+\.[A-Za-z0-9]+/g)||[];
+  var found=String(text).match(/AQ[01RF]\.[A-Za-z0-9_-]+\.[A-Za-z0-9]+/g)||[];
   var added=0,bad=0,dup=0;
   found.forEach(function(c){
-    var okc=c.indexOf('AQ0.')===0?parseJoin(c):c.indexOf('AQR.')===0?parseReset(c):parseCode(c);
+    var okc=c.indexOf('AQ0.')===0?parseJoin(c):c.indexOf('AQR.')===0?parseReset(c):c.indexOf('AQF.')===0?parseFeedback(c):parseCode(c);
     if(!okc){bad++;return}
     if(CODES.indexOf(c)>=0){dup++;return}
     CODES.push(c);added++;
@@ -1890,12 +1998,12 @@ function copyCode(){
   var ta=$('f-code'),btn=$('btn-code');
   function fb(){ta.focus();ta.select();btn.textContent='Select the code above and copy it'}
   try{
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(function(){btn.textContent='Copied. Send it to your teacher'},fb);
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(function(){btn.textContent='Copied. Send it to the admin'},fb);
     else fb();
   }catch(e){fb()}
 }
 
-/* ---------- Teacher view ---------- */
+/* ---------- Admin view ---------- */
 function csvCell(v){
   var s=String(v==null?'':v);
   if(/^[=+\-@]/.test(s))s="'"+s;
@@ -1913,6 +2021,7 @@ function statusOf(r){
 }
 function renderAdmin(){
   renderPodium($('adm-pod'),true);
+  try{renderFeedback()}catch(e){}
   var rows=board.slice();
   var fin=rows.filter(function(r){return (r.finished||0)>0&&r.bestCorrect!=null}).sort(cmpRows);
   var rest=rows.filter(function(r){return !((r.finished||0)>0&&r.bestCorrect!=null)}).sort(function(a,b){return (b.lastAt||0)-(a.lastAt||0)});
@@ -2029,7 +2138,24 @@ function newLessons(){return LESSONS.filter(function(L){return !L.mix&&isNew(L.k
 if(!seenList())lsSet(SEEN_KEY,JSON.stringify(realKeys()));
 function lcardHTML(L,idx){
   var t={n:(idx%3)+1,sym:L.tile.sym,z:L.tile.z,el:L.tile.el};
-  return '<li><button class="lcard'+(L.mix?' mix':'')+'" type="button" data-lesson="'+esc(L.key)+'">'+(isNew(L.key)?'<span class="newb">NEW</span>':'')+tileHTML(t,'sm')+'<span class="tx"><span class="u" dir="auto">'+esc(L.unit)+'</span><span class="n" dir="auto">'+esc(L.name)+'</span><span class="m">15 questions · 3 levels</span></span><span class="go" aria-hidden="true">›</span></button></li>';
+  return '<li><button class="lcard'+(L.mix?' mix':'')+'" type="button" data-lesson="'+esc(L.key)+'">'+(isNew(L.key)?'<span class="newb">NEW</span>':'')+tileHTML(t,'sm')+'<span class="tx"><span class="u" dir="auto">'+esc(L.unit)+'</span><span class="n" dir="auto">'+esc(L.name)+'</span><span class="m">15 questions · 3 levels'+(bestOf(L.key)!=null?' · Best '+bestOf(L.key)+'/15':'')+'</span></span><span class="go" aria-hidden="true">›</span></button></li>';
+}
+var UNIT_CUR=null;
+var AR_ORD={'الأولى':1,'الثانية':2,'الثالثة':3,'الرابعة':4,'الخامسة':5,'السادسة':6,'السابعة':7,'الثامنة':8,'التاسعة':9,'العاشرة':10};
+function unitOf(L){
+  var u=String((L&&L.unit)||''),m=u.match(/Unit\s*(\d+)/i);
+  if(m)return +m[1];
+  m=u.match(/الوحدة\s+(\S+)/);
+  if(m&&AR_ORD[m[1]])return AR_ORD[m[1]];
+  return 0;
+}
+function unitLabel(sub,n){
+  if(sub==='arabic'||sub==='social'){var k=Object.keys(AR_ORD).filter(function(x){return AR_ORD[x]===n})[0];return k?'الوحدة '+k:'دروس أخرى'}
+  return n?'Unit '+n:'Other lessons';
+}
+function subjUnits(k){
+  var by={};subjLessons(k).forEach(function(L){var n=unitOf(L);(by[n]=by[n]||[]).push(L)});
+  return Object.keys(by).map(Number).sort(function(a,b){return (a||99)-(b||99)}).map(function(n){return {n:n,ls:by[n]}});
 }
 function subjLessons(k){return LESSONS.filter(function(L){return L.subject===k&&!L.mix})}
 function renderNotices(){
@@ -2046,23 +2172,35 @@ function renderHome(){
     var t={n:(i%3)+1,sym:s.sym,z:s.z,el:s.en};
     return '<li><button class="lcard'+(n?'':' dim')+'" type="button" data-subject="'+s.key+'">'+(nw?'<span class="newb">NEW</span>':'')+tileHTML(t,'sm')+'<span class="tx"><span class="n">'+esc(s.en)+'</span><span class="m">'+(n?n+(n===1?' lesson':' lessons'):'Coming soon')+'</span></span><span class="go" aria-hidden="true">›</span></button></li>';
   }).join('');
-  renderNotices();renderScopePods();
+  renderNotices();renderScopePods();renderStreak();
 }
 function renderSubject(key){
+  if(SUBJ_CUR!==key)UNIT_CUR=null;
   SUBJ_CUR=key;
-  var s=subjByKey(key),ls=subjLessons(key),h='';
-  $('sj-eyebrow').textContent='1st Prep · Pick a lesson';
-  $('sj-title').textContent=s.en;
+  var s=subjByKey(key),ls=subjLessons(key),h='',units=subjUnits(key);
+  var ar=(key==='arabic'||key==='social');
+  var cur=UNIT_CUR!=null?units.filter(function(u){return u.n===UNIT_CUR})[0]:null;
+  if(UNIT_CUR!=null&&!cur)UNIT_CUR=null;
+  $('sj-eyebrow').textContent=cur?('1st Prep · '+s.en+' · Pick a lesson'):'1st Prep · Pick a unit';
+  $('sj-title').textContent=cur?(s.en+' · '+unitLabel(key,cur.n)):s.en;
+  $('btn-subj-back').innerHTML=cur?'&larr; Units':'&larr; All subjects';
   $('sj-pod-t').textContent='Podium · '+s.en;
   $('sj-board').hidden=!ls.length;
   if(!ls.length){
     h='<ul class="lcards"><li><div class="lcard soon">'+tileHTML({n:2,sym:'…',z:'',el:'Soon'},'sm')+'<span class="tx"><span class="u">'+esc(s.en)+'</span><span class="n">Coming soon</span><span class="m">The lessons are on the way. Stay tuned!</span></span></div></li></ul>';
-  }else{
+  }else if(!cur){
     var mx=LESSONS.filter(function(L){return L.mix&&L.subject===key})[0];
     if(mx)h+='<div class="gl">Every lesson in one quiz</div><ul class="lcards">'+lcardHTML(mx,1)+'</ul>';
+    h+='<div class="gl">Units</div><ul class="lcards">';
+    units.forEach(function(u,i){
+      var nw=u.ls.some(function(L){return isNew(L.key)}),c=u.ls.length;
+      h+='<li><button class="lcard" type="button" data-unit="'+u.n+'">'+(nw?'<span class="newb">NEW</span>':'')+tileHTML({n:(i%3)+1,sym:u.n?String(u.n):'…',z:'',el:'Unit'},'sm')+'<span class="tx"><span class="n" dir="auto">'+esc(unitLabel(key,u.n))+'</span><span class="m">'+c+(c===1?' lesson':' lessons')+(function(){var d=u.ls.filter(function(L){return bestOf(L.key)!=null}).length;return d?' · '+d+' done':''})()+'</span></span><span class="go" aria-hidden="true">›</span></button></li>';
+    });
+    h+='</ul>';
+  }else{
     h+='<div class="gl">Lessons</div><ul class="lcards">';
-    ls.forEach(function(L,i){h+=lcardHTML(L,i)});
-    h+='</ul><ul class="lcards" style="margin-top:10px"><li><div class="lcard soon">'+tileHTML({n:2,sym:'…',z:'',el:'Soon'},'sm')+'<span class="tx"><span class="u">More lessons</span><span class="n">Wait for the rest of the lessons</span><span class="m">New lessons are on the way. Stay tuned!</span></span></div></li></ul>';
+    cur.ls.forEach(function(L,i){h+=lcardHTML(L,i)});
+    h+='</ul>';
   }
   $('lesson-list').innerHTML=h;
   renderScopePods();
@@ -2072,9 +2210,10 @@ function needName(){
   if(n){lsSet(NAME_KEY,n);e.hidden=true;return false}
   e.textContent='Type your name first. You only need to do this once.';e.hidden=false;$('pname').focus();return true;
 }
-function openSubject(key){if(needName())return;renderSubject(key);show('s-subject')}
+function openSubject(key){if(needName())return;if(SUBJ_CUR!==key)UNIT_CUR=null;renderSubject(key);show('s-subject')}
 function selectLesson(key){
   if(needName())return;
+  (function(){var L0=LESSONS.filter(function(x){return x.key===key})[0];if(L0){SUBJ_CUR=L0.subject;UNIT_CUR=L0.mix?null:unitOf(L0)||null}})();
   markSeen(key);
   applyLesson(key);
   S=null;initStart();renderAll();show('s-start');
@@ -2407,8 +2546,9 @@ $('notices').addEventListener('click',function(e){
   else if(t.getAttribute('data-dismiss')){markSeen(t.getAttribute('data-dismiss'));renderHome()}
 });
 $('btn-alerts').addEventListener('click',function(){try{Notification.requestPermission().then(renderNotices)}catch(e){}});
-$('btn-subj-back').addEventListener('click',function(){show('s-home')});
-$('lesson-list').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-lesson]'):null;if(b)selectLesson(b.getAttribute('data-lesson'))});
+initRating();
+$('btn-subj-back').addEventListener('click',function(){if(UNIT_CUR!=null&&!$('s-subject').hidden){UNIT_CUR=null;renderSubject(SUBJ_CUR)}else show('s-home')});
+$('lesson-list').addEventListener('click',function(e){var u=e.target.closest?e.target.closest('[data-unit]'):null;if(u){UNIT_CUR=+u.getAttribute('data-unit');renderSubject(SUBJ_CUR);window.scrollTo(0,0);return}var b=e.target.closest?e.target.closest('[data-lesson]'):null;if(b)selectLesson(b.getAttribute('data-lesson'))});
 
 document.addEventListener('keydown',function(e){
   if($('s-quiz').hidden||!S||S.locked)return;
